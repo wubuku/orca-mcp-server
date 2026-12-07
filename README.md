@@ -1,6 +1,7 @@
 # orca-mcp-server
 
-> 状态：设计阶段，尚未实现。
+> **状态**：draft — 设计已升级为可实施规划，见 [`PLAN.md`](PLAN.md)。
+> **索引**：本文件是概览；实施顺序、合同、文件落点与验收全部在 `PLAN.md`。
 > 依据：`stablyai/orca` 源码 @ `b10f4b9bae1`（`package.json` 版本 `1.4.214`）。
 
 ## 0. 一句话结论
