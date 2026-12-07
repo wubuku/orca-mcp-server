@@ -77,7 +77,7 @@ Orca Runtime  ← 外部系统；本规划不修改它
 | `expectedRuntimeFence` | 正整数或 `null`；create 用 `null`（“必须尚不存在”） | `structured-agent-session-create.ts:79` |
 | `payloadFingerprint` | sha256 十六进制；对 `{method,sessionId,fields}` 做稳定序列化后哈希；字段排序、丢弃 `undefined` | `structured-agent-session-mutation.ts:5-53` |
 
-消息体：`{kind:'message', role:'user', blocks:[{type:'text',text:'...'}]}`（`structured-agent-session-message-params.ts:39-80`）。新 Runtime 对写入忽略 `expectedRuntimeFence`，旧 Runtime 仍检查（`agent-session-mutation-envelope.ts:66`）。
+消息体：`{kind:'message', role:'user', blocks:[{type:'text',text:'...'}]}`（`structured-agent-session-message-params.ts:39-80`）。新 Runtime 对写入忽略 `expectedRuntimeFence`，旧 Runtime 仍检查（`src/shared/agent-session/lifecycle/operations/agent-session-mutation-envelope.ts:66`）。
 
 ### 2.4 工具白名单（本规划的全部对外能力）
 
@@ -99,6 +99,8 @@ bot 参数依据 `src/shared/bots/bot-group-command-schemas.ts:11-57`；审批�
 `direction` 取值来自 `src/shared/agent-session/agent-session-wire.ts:58`。
 
 **不提供 `orca_rpc_call(method, params)` 通用透传**：外部 Agent 可能被 prompt injection 影响，不能调用 `accounts.*`、`plugin.*`、`automation.*`。白名单即安全边界。
+
+**能力映射（可执行规则）**：v0 的 10 个工具只使用基础方法参数，**不依赖任何可选 capability**——例如 `agentSession.create` 不发送 `firstMessage` / `tabPlacement`，因此不需要 `agentSession.create.message.v1` / `agentSession.create.tab-placement.v1`。`status.get` 的 capabilities 只用于 `orca_health` 的展示与未来扩展。任何新工具若要使用可选字段，必须先在本表登记“工具 → capability”映射，并在 `tools/list` 中按该映射隐藏；未登记不得实现。
 
 ### 2.5 运行时状态机
 
@@ -160,7 +162,7 @@ test/*.test.ts               node --test 用例
 
 | Card | 内容 | 依赖 | 本仓可验收证据 |
 |---|---|---|---|
-| C0 脚手架 | `package.json`、`.gitignore`、`README.md` 索引、配置解析 | — | `npm test` 可运行；`loadConfig()` 默认值与非法值用例 |
+| C0 脚手架 | `package.json`、`.gitignore`、`README.md` 索引、配置解析、`test/config.test.ts` | — | `npm test` 可运行；`loadConfig()` 默认值与非法值用例 |
 | C1 RPC 客户端 | `runtime-metadata.ts`、`orca-client.ts` | C0 | fake server：`status.get` 往返、id 匹配、超时、runtimeId 变化重绑 |
 | C2 变更合同 | `mutation-envelope.ts` | C0 | 固定输入 → 固定 fingerprint；replay 同 id 不重复；`SendBody` 构造 |
 | C3 工具层 | `tools.ts` | C1 | `tools/list` 只含白名单；`tools/call` 参数映射与结果裁剪；未知工具拒绝；阶段 B 工具在 C2 完成后才注册 |
@@ -235,7 +237,7 @@ curl -sf -X POST http://127.0.0.1:8788/mcp \
 | 超时 | fake server 不回应 | `orca_timeout`，标记 `requestSent` |
 | 幂等 | 同一 `clientOperationId` 重放 `agentSession.send` | fingerprint 一致；fake server 记录仅一次生效 |
 | 权限 | 调用未列入白名单的方法；`ORCA_MCP_TOOLS` 关闭写工具 | `tools/call` 拒绝；fake server 零调用 |
-| 能力降级 | fake server 不声明某 capability | 对应工具不在 `tools/list` 中 |
+| 能力降级 | fake server 返回空 capabilities；再人为声明一条已登记映射的 capability 缺失 | 空 capabilities 时 10 个工具仍全可用；已登记映射的 capability 缺失时对应工具不在 `tools/list` 中 |
 | 恢复 | 断开后重连 | 重读 metadata 后成功 |
 | 可重复 | 每个测试用新建临时 userDataPath 的 fake server | 测试间零状态残留 |
 | 跨平台 | Unix / named pipe 两种 transport | 当前平台实跑；另一平台 skip 且输出明示 |
