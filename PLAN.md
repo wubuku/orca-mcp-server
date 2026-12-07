@@ -85,9 +85,9 @@ Orca Runtime  ← 外部系统；本规划不修改它
 |---|---|---|---|
 | `orca_health` | `status.get` | 读 | A |
 | `orca_worktrees` | `worktree.list`（`{repo?,limit?}`） | 读 | A |
-| `orca_agents` | `agent.list` | 读 | A |
+| `orca_agents` | `agent.list`（`{worktreeId?,state?}`，可选过滤） | 读 | A |
 | `orca_chat_history` | `agentSession.history`（`{sessionId,direction:'tail'\|'before'\|'after',cursor?,limit?}`） | 读 | A |
-| `orca_bots` | `bots.chats` / `bots.activity` | 读 | A |
+| `orca_bots` | `bots.chats` / `bots.activity`（inputSchema 以 catalog 的 `BotChats` / `BotActivityRead` 为准，v0 接受空对象） | 读 | A |
 | `orca_worktree_create` | `worktree.create`（`{repo,...}`，无 envelope） | 写 | A |
 | `orca_bot_send` | `bots.groups.send`（`{groupId,revision,threadId?,messageId:uuid,text}`，无 envelope） | 写 | A |
 | `orca_chat_open` | `agentSession.create`（含 envelope） | 写 | B |
@@ -141,7 +141,7 @@ package.json                 零依赖；type: module；engines node >=22.18；s
 .gitignore                   node_modules, out/, *.log, .env
 README.md                    概览 + 状态 + 指向 PLAN.md（索引）
 PLAN.md                      本文件
-docs/PLAN-REVIEW.md          三轮检查记录
+docs/PLAN-REVIEW.md          检查记录（修复轮 + 连续三轮）
 src/config.ts                环境变量解析与校验
 src/runtime-metadata.ts      userDataPath 推导 + orca-runtime.json 读取 + transport 解析
 src/orca-client.ts           NDJSON 连接、id 匹配、超时、runtimeId 重绑、错误分类
@@ -191,7 +191,7 @@ HTTP 路由（与 `herdr-mcp-server` 一致）：`POST /mcp` 处理 JSON-RPC 请
 ### 4.4 关键实现约束
 
 - NDJSON 帧 ≤1 MB；超限在写侧拒绝，错误码 `orca_request_too_large`。
-- Unix socket 目录须通过等价的“仅本用户可写”校验，否则拒绝连接（防止 planted listener 窃取 token）。
+- Unix socket 目录校验与 CLI 的 `daemonSocketDirIsTrusted()` 保持一致：该函数仅对 `/tmp/.orca-daemon-<uid>/` 下的重定位短目录做属主与权限收紧；普通 userData 路径会直接通过。不得在文档中把它描述为对所有路径的强制权限校验，也不得据此声称可完全阻止 planted listener。
 - Windows 走 named pipe；测试在可用平台验证，另一平台以 skip 明示，不得静默通过。
 - `clientOperationId` 与 `payloadFingerprint` 一旦生成即随重试复用，保证 durable replay；超时后区分“未发出”与“可能已生效”，后者不自动重发。
 - 结果裁剪：RPC 响应只回传工具声明的字段；`authToken`、`_meta.runtimeId` 之外的内部字段不得进入 MCP 结果。
