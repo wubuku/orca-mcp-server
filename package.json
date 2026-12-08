@@ -1,0 +1,23 @@
+{
+  "name": "orca-mcp-server",
+  "version": "0.1.0",
+  "description": "Zero-dependency Streamable HTTP MCP server bridging external agents to Orca Runtime's local RPC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "node --test test/*.test.ts",
+    "test:e2e": "node test/e2e-live.ts",
+    "fake:serve": "node test/fake-runtime-server.ts"
+  },
+  "keywords": [
+    "orca",
+    "mcp",
+    "model-context-protocol",
+    "streamable-http",
+    "coding-agents"
+  ],
+  "license": "MIT"
+}
