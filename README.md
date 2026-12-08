@@ -32,22 +32,43 @@ Orca Desktop App Runtime
 
 Prerequisites: Node.js >= 22.18 and a running Orca Desktop App. The server discovers the local `orca-runtime.json` automatically; set `ORCA_USER_DATA_PATH` to target a different profile.
 
+`ORCA_MCP_TOKEN` is **optional**: on the loopback address (`127.0.0.1`) you can start with zero configuration using plain `npm start` — loopback Host/Origin 403 protection still applies. This is especially convenient for MCP clients that do not support a custom `Authorization` header.
+
 ```bash
 git clone https://github.com/wubuku/orca-mcp-server.git
 cd orca-mcp-server
+npm start
+```
+
+To require a token instead, start it explicitly:
+
+```bash
 ORCA_MCP_TOKEN="<your-token>" npm start
 ```
 
-Verify the health endpoint in another terminal:
+Verify the health endpoint in another terminal (add `-H "Authorization: Bearer <your-token>"` only if you set a token):
 
 ```bash
-curl -sS -H "Authorization: Bearer <your-token>" http://127.0.0.1:8788/health
+curl -sS http://127.0.0.1:8788/health
 # {"ok":true,"server":"orca-mcp-server","version":"0.1.0","orca":{"runtimeId":"...","capabilities":[...]}}
 ```
 
 ## MCP Client Configuration
 
-The Streamable HTTP endpoint is `http://127.0.0.1:8788/mcp`. Pass the token with `Authorization: Bearer <your-token>`:
+The Streamable HTTP endpoint is `http://127.0.0.1:8788/mcp`. With the default loopback bind and no token, the minimal configuration only needs `type` and `url`:
+
+```json
+{
+  "mcpServers": {
+    "orca": {
+      "type": "http",
+      "url": "http://127.0.0.1:8788/mcp"
+    }
+  }
+}
+```
+
+Optionally set `ORCA_MCP_TOKEN` and pass it as a Bearer header:
 
 ```json
 {
@@ -63,7 +84,7 @@ The Streamable HTTP endpoint is `http://127.0.0.1:8788/mcp`. Pass the token with
 }
 ```
 
-Clients that cannot set custom headers can put the token in the query string instead: `http://127.0.0.1:8788/mcp?token=<your-token>`.
+A client that cannot set custom headers can use the query parameter instead: `http://127.0.0.1:8788/mcp?token=<your-token>`. The token is **mandatory only for a non-loopback bind** (`ORCA_MCP_HOST` other than `127.0.0.1` / `localhost` / `::1`).
 
 ## Tool Reference
 
@@ -88,7 +109,7 @@ Clients that cannot set custom headers can put the token in the query string ins
 | --- | --- | --- |
 | `ORCA_MCP_HOST` | `127.0.0.1` | Bind address; a non-loopback host requires a token |
 | `ORCA_MCP_PORT` | `8788` | HTTP port |
-| `ORCA_MCP_TOKEN` | empty | Bearer / `?token=` credential; empty is local-development only |
+| `ORCA_MCP_TOKEN` | empty | Optional on loopback — leave empty for zero-config `npm start`; Bearer / `?token=` credential; **required** for non-loopback binds |
 | `ORCA_USER_DATA_PATH` | empty | Override the Orca userDataPath; empty uses the platform default |
 | `ORCA_MCP_REQUEST_TIMEOUT_MS` | `15000` | Per-RPC timeout in milliseconds |
 | `ORCA_MCP_ALLOW_REMOTE_ORIGIN` | `false` | Allow cross-origin requests; only behind a trusted reverse proxy |

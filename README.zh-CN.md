@@ -32,22 +32,43 @@ Orca 桌面 App Runtime
 
 前置条件：Node.js >= 22.18，且 Orca 桌面 App 已启动。Server 会自动发现本机 `orca-runtime.json`；设置 `ORCA_USER_DATA_PATH` 可指定其它 profile。
 
+**`ORCA_MCP_TOKEN` 可以留空**：在本机回环地址（`127.0.0.1`）上直接 `npm start` 即可零配置启动，回环 Host / Origin 403 防护仍然生效。这特别适合对自定义 `Authorization` Header 支持不友好的 MCP 客户端。
+
 ```bash
 git clone https://github.com/wubuku/orca-mcp-server.git
 cd orca-mcp-server
+npm start
+```
+
+如需强制令牌鉴权，可显式设置：
+
+```bash
 ORCA_MCP_TOKEN="<your-token>" npm start
 ```
 
-另开终端验证健康检查：
+另开终端验证健康检查（只有设置了 token 时才需要加 `-H "Authorization: Bearer <your-token>"`）：
 
 ```bash
-curl -sS -H "Authorization: Bearer <your-token>" http://127.0.0.1:8788/health
+curl -sS http://127.0.0.1:8788/health
 # {"ok":true,"server":"orca-mcp-server","version":"0.1.0","orca":{"runtimeId":"...","capabilities":[...]}}
 ```
 
 ## MCP 客户端配置
 
-Streamable HTTP 端点为 `http://127.0.0.1:8788/mcp`，用 `Authorization: Bearer <your-token>` 传入令牌：
+Streamable HTTP 端点为 `http://127.0.0.1:8788/mcp`。默认回环监听且不设置 token 时，最简配置只需 `type` 与 `url`：
+
+```json
+{
+  "mcpServers": {
+    "orca": {
+      "type": "http",
+      "url": "http://127.0.0.1:8788/mcp"
+    }
+  }
+}
+```
+
+也可以可选地设置 `ORCA_MCP_TOKEN`，并通过 Bearer Header 传入：
 
 ```json
 {
@@ -63,7 +84,7 @@ Streamable HTTP 端点为 `http://127.0.0.1:8788/mcp`，用 `Authorization: Bear
 }
 ```
 
-不支持自定义 Header 的客户端可改用查询参数：`http://127.0.0.1:8788/mcp?token=<your-token>`。
+不支持自定义 Header 的客户端可改用查询参数：`http://127.0.0.1:8788/mcp?token=<your-token>`。**仅在非回环监听**（`ORCA_MCP_HOST` 不是 `127.0.0.1` / `localhost` / `::1`）时强制要求设置 Token。
 
 ## 工具清单
 
@@ -88,7 +109,7 @@ Streamable HTTP 端点为 `http://127.0.0.1:8788/mcp`，用 `Authorization: Bear
 | --- | --- | --- |
 | `ORCA_MCP_HOST` | `127.0.0.1` | 监听地址；非回环监听必须同时设置 token |
 | `ORCA_MCP_PORT` | `8788` | HTTP 端口 |
-| `ORCA_MCP_TOKEN` | 空 | Bearer / `?token=` 令牌；留空仅限本机开发 |
+| `ORCA_MCP_TOKEN` | 空 | 回环监听时可留空，直接零配置 `npm start`；Bearer / `?token=` 令牌；**非回环监听时必填** |
 | `ORCA_USER_DATA_PATH` | 空 | 覆盖 Orca userDataPath，留空用平台默认 |
 | `ORCA_MCP_REQUEST_TIMEOUT_MS` | `15000` | 单次 RPC 超时（毫秒） |
 | `ORCA_MCP_ALLOW_REMOTE_ORIGIN` | `false` | 允许跨 Origin，仅在可信反向代理后启用 |

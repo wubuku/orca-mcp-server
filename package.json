@@ -19,5 +19,13 @@
     "streamable-http",
     "coding-agents"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wubuku/orca-mcp-server.git"
+  },
+  "homepage": "https://github.com/wubuku/orca-mcp-server#readme",
+  "bugs": {
+    "url": "https://github.com/wubuku/orca-mcp-server/issues"
+  },
   "license": "MIT"
 }
