@@ -6,7 +6,8 @@
 - **Status**: `v0.1.0` implemented and verified (unit/integration/E2E tests + live Orca Desktop App verified)
 
 ## 2. Documentation Index
-- [README.md](README.md) — 面向用户的使用说明、客户端配置与快速开始
+- [README.md](README.md) — 面向用户的英文使用说明、客户端配置与快速开始
+- [README.zh-CN.md](README.zh-CN.md) — 面向用户的中文使用说明、客户端配置与快速开始
 - [docs/index.md](docs/index.md) — 文档总览与导航决策树
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 架构、Orca Wire 契约、`MutationEnvelope` 与安全边界
 - [docs/LAYERS.md](docs/LAYERS.md) — 5 层模块划分与依赖矩阵

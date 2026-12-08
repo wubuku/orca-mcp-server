@@ -10,6 +10,7 @@
 graph TD
     A["开始使用或修改 orca-mcp-server"] --> B{"你的目标？"}
     B -->|"接入 MCP 客户端 / 启动服务"| C["README.md"]
+    B -->|"中文用户：使用说明 / 客户端配置"| J["README.zh-CN.md"]
     B -->|"AI Agent 首次进入仓库"| D["AGENTS.md"]
     B -->|"理解协议、指纹与安全边界"| E["docs/ARCHITECTURE.md"]
     B -->|"新增或重构模块"| F["docs/LAYERS.md"]
@@ -22,7 +23,8 @@ graph TD
 
 | 文档 | 层级 | 说明 |
 | --- | --- | --- |
-| [`../README.md`](../README.md) | P0 | 面向用户的使用说明、客户端配置、10 个工具与环境变量 |
+| [`../README.md`](../README.md) | P0 | 面向用户的英文使用说明、客户端配置、10 个工具与环境变量 |
+| [`../README.zh-CN.md`](../README.zh-CN.md) | P0 | 面向用户的中文使用说明、客户端配置、10 个工具与环境变量 |
 | [`../AGENTS.md`](../AGENTS.md) | P0 | AI Agent 导航总入口、模块映射与修改约束 |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | P1 | 系统上下文、Orca Wire 契约、`MutationEnvelope` 与安全边界 |
 | [`LAYERS.md`](LAYERS.md) | P1 | 5 层架构依赖模型与依赖矩阵 |
